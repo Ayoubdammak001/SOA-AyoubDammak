@@ -1,0 +1,152 @@
+================================================================================
+  GUIDE DE DEMARRAGE RAPIDE - API GATEWAY KONG
+================================================================================
+
+PREREQUIS
+---------
+✓ Docker Desktop installé et démarré
+✓ Terminal (PowerShell ou Bash) ouvert
+
+================================================================================
+ETAPE 1 : OUVRIR LE TERMINAL DANS LE DOSSIER DU PROJET
+================================================================================
+
+Windows PowerShell:
+  cd C:\Users\Lenovo\Desktop\SOA-AyoubDammak
+
+Linux/Mac:
+  cd ~/Desktop/SOA-AyoubDammak
+
+================================================================================
+ETAPE 2 : DEMARRER LES SERVICES
+================================================================================
+
+Windows PowerShell:
+  .\start.ps1
+
+OU manuellement:
+  docker-compose up -d
+
+Linux/Mac:
+  chmod +x start.sh
+  ./start.sh
+
+OU manuellement:
+  docker-compose up -d
+
+ATTENDRE 30-60 SECONDES que tous les services démarrent.
+
+================================================================================
+ETAPE 3 : VERIFIER QUE LES SERVICES SONT DEMARRES
+================================================================================
+
+  docker ps
+
+Vous devriez voir 9 conteneurs en cours d'exécution.
+
+================================================================================
+ETAPE 4 : CONFIGURER KONG
+================================================================================
+
+Windows PowerShell:
+  .\kong\configure-kong.ps1
+
+Linux/Mac:
+  chmod +x kong/configure-kong.sh
+  ./kong/configure-kong.sh
+
+ATTENDRE 10-20 SECONDES que la configuration se termine.
+
+================================================================================
+ETAPE 5 : TESTER L'API
+================================================================================
+
+Windows PowerShell:
+  Invoke-RestMethod -Uri "http://localhost:8000/v1/orders" -Method Get
+
+Linux/Mac:
+  curl http://localhost:8000/v1/orders
+
+OU utiliser le script de test:
+  .\test-api.ps1    (Windows)
+  ./test-api.sh     (Linux/Mac)
+
+================================================================================
+ETAPE 6 : ACCEDER AUX INTERFACES
+================================================================================
+
+Kong Admin API:     http://localhost:8001
+Kong Admin GUI:     http://localhost:8002
+Prometheus:         http://localhost:9090
+Grafana:            http://localhost:3000  (admin/admin)
+Jaeger:             http://localhost:16686
+
+================================================================================
+ARRET DE L'APPLICATION
+================================================================================
+
+Windows PowerShell:
+  .\stop.ps1
+
+Linux/Mac:
+  ./stop.sh
+
+OU manuellement:
+  docker-compose down
+
+================================================================================
+ENDPOINTS API DISPONIBLES
+================================================================================
+
+  http://localhost:8000/v1/orders      - Orders Service v1
+  http://localhost:8000/v2/orders    - Orders Service v2
+  http://localhost:8000/v1/payments  - Payments Service
+  http://localhost:8000/canary/orders - Canary Routing (90% v1, 10% v2)
+
+================================================================================
+VERIFICATION RAPIDE
+================================================================================
+
+1. docker ps                          → Tous les conteneurs sont "Up"
+2. curl http://localhost:8001         → Kong répond
+3. curl http://localhost:8000/v1/orders → API fonctionne
+4. Ouvrir http://localhost:9090       → Prometheus accessible
+5. Ouvrir http://localhost:3000       → Grafana accessible
+
+================================================================================
+PROBLEMES COURANTS
+================================================================================
+
+Port déjà utilisé:
+  → Arrêter l'application qui utilise le port
+  → OU changer le port dans docker-compose.yml
+
+Kong ne démarre pas:
+  → docker logs kong-gateway
+  → docker-compose restart kong
+
+Services non accessibles:
+  → docker logs <nom-du-service>
+  → docker-compose restart <nom-du-service>
+
+Rate limiting (429):
+  → C'est normal ! Attendre 1 minute
+
+================================================================================
+COMMANDES UTILES
+================================================================================
+
+Voir les logs:           docker logs <nom-conteneur>
+Logs en temps réel:      docker logs -f <nom-conteneur>
+Redémarrer un service:   docker-compose restart <service>
+Voir les ressources:    docker stats
+Nettoyer:               docker-compose down -v
+
+================================================================================
+DOCUMENTATION COMPLETE
+================================================================================
+
+Voir GUIDE-DEMARRAGE.md pour un guide détaillé avec toutes les explications.
+
+================================================================================
+

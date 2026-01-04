@@ -1,0 +1,81 @@
+{
+  "dashboard": {
+    "title": "Kong API Gateway - Monitoring",
+    "tags": ["kong", "api-gateway", "soa"],
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 1,
+    "panels": [
+      {
+        "id": 1,
+        "title": "Requêtes par seconde",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(kong_http_requests_total[1m])",
+            "legendFormat": "{{service}}"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "id": 2,
+        "title": "Latence moyenne (ms)",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(kong_http_latency_bucket[5m]))",
+            "legendFormat": "P95 - {{service}}"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(kong_http_latency_bucket[5m]))",
+            "legendFormat": "P50 - {{service}}"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "id": 3,
+        "title": "Taux d'erreur (%)",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(kong_http_requests_total{code=~\"5..\"}[5m]) / rate(kong_http_requests_total[5m]) * 100",
+            "legendFormat": "{{service}}"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "id": 4,
+        "title": "Requêtes par service",
+        "type": "piechart",
+        "targets": [
+          {
+            "expr": "sum(rate(kong_http_requests_total[5m])) by (service)",
+            "legendFormat": "{{service}}"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      },
+      {
+        "id": 5,
+        "title": "Codes de statut HTTP",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(kong_http_requests_total[5m])) by (code)",
+            "legendFormat": "{{code}}"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 16}
+      }
+    ],
+    "refresh": "10s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    }
+  }
+}
+

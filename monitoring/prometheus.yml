@@ -1,0 +1,46 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'soa-cluster'
+    environment: 'development'
+
+# Configuration des alertes
+rule_files:
+  # - "alert_rules.yml"
+
+# Configuration du scraping
+scrape_configs:
+  # Kong Metrics
+  - job_name: 'kong'
+    static_configs:
+      - targets: ['kong:8001']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Orders Service v1
+  - job_name: 'orders-service-v1'
+    static_configs:
+      - targets: ['orders-service-v1:8081']
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 15s
+
+  # Orders Service v2
+  - job_name: 'orders-service-v2'
+    static_configs:
+      - targets: ['orders-service-v2:8082']
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 15s
+
+  # Payments Service
+  - job_name: 'payments-service'
+    static_configs:
+      - targets: ['payments-service:8083']
+    metrics_path: '/actuator/prometheus'
+    scrape_interval: 15s
+
+  # Prometheus lui-même
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
